@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import DashboardLayout from "@/components/DashboardLayout";
+import { useApp } from "@/context/AppContext";
+import { questions, skillCategories } from "@/data/skillsData";
+
+const Assessment = () => {
+  const [currentQ, setCurrentQ] = useState(0);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [done, setDone] = useState(false);
+  const navigate = useNavigate();
+  const { setAssessmentScores, completeAssessment } = useApp();
+
+  const q = questions[currentQ];
+  const progress = ((currentQ + (selected !== null ? 1 : 0)) / questions.length) * 100;
+
+  const handleNext = () => {
+    if (selected === null) return;
+    const newAnswers = [...answers, selected];
+    setAnswers(newAnswers);
+    setSelected(null);
+
+    if (currentQ + 1 < questions.length) {
+      setCurrentQ(currentQ + 1);
+    } else {
+      // Calculate scores
+      const scores: Record<string, number> = {};
+      skillCategories.forEach((c) => (scores[c.name] = 0));
+      newAnswers.forEach((optIdx, qIdx) => {
+        const option = questions[qIdx].options[optIdx];
+        Object.entries(option.scores).forEach(([skill, pts]) => {
+          scores[skill] = (scores[skill] || 0) + pts;
+        });
+      });
+      setAssessmentScores(scores);
+      completeAssessment();
+      setDone(true);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentQ > 0) {
+      setSelected(answers[answers.length - 1]);
+      setAnswers(answers.slice(0, -1));
+      setCurrentQ(currentQ - 1);
+    }
+  };
+
+  if (done) {
+    return (
+      <DashboardLayout>
+        <div className="max-w-lg mx-auto text-center py-16">
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 className="h-10 w-10 text-primary" />
+          </motion.div>
+          <h1 className="font-display text-3xl font-bold text-foreground mb-3">Assessment Complete!</h1>
+          <p className="text-muted-foreground mb-8">Your personalized skill profile is ready.</p>
+          <div className="flex gap-3 justify-center">
+            <button onClick={() => navigate("/skills")} className="gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">
+              View Results <ArrowRight className="h-4 w-4" />
+            </button>
+            <button onClick={() => navigate("/dashboard")} className="px-6 py-3 rounded-xl border border-border text-foreground hover:bg-muted/50 transition-colors text-sm">
+              Dashboard
+            </button>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs text-muted-foreground">Question {currentQ + 1} of {questions.length}</span>
+            <span className="text-xs text-primary">{Math.round(progress)}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <motion.div className="h-full rounded-full bg-primary progress-glow" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div key={currentQ} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+            <h2 className="font-display text-xl font-bold text-foreground mb-6">{q.text}</h2>
+            <div className="space-y-3">
+              {q.options.map((opt, i) => (
+                <button key={i} onClick={() => setSelected(i)}
+                  className={`w-full text-left p-4 rounded-xl border transition-all ${selected === i ? "border-primary bg-primary/10 text-foreground" : "border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted/30"}`}>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selected === i ? "border-primary" : "border-muted-foreground/30"}`}>
+                      {selected === i && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                    </div>
+                    <span className="text-sm">{opt.label}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="flex justify-between mt-8">
+          <button onClick={handleBack} disabled={currentQ === 0}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+          <button onClick={handleNext} disabled={selected === null}
+            className="gradient-btn px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed">
+            {currentQ + 1 === questions.length ? "Finish" : "Next"} <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Assessment;
