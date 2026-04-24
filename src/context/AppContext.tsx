@@ -80,7 +80,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           interests: data.interests ?? [],
           onboarding_complete: data.onboarding_complete ?? false,
           skill_scores: (data.skill_scores as Record<string, number>) ?? {},
-          recommendations: (data.recommendations as Recommendation | null) ?? null,
+          recommendations: (data.recommendations as unknown as Recommendation | null) ?? null,
           assessment_complete: data.assessment_complete ?? false,
         },
       }));
