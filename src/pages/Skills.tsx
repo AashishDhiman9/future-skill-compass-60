@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useApp } from "@/context/AppContext";
 import { skillCategories } from "@/data/skillsData";
@@ -8,11 +8,15 @@ import { skillCategories } from "@/data/skillsData";
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5 } }) };
 
 const Skills = () => {
-  const { assessmentScores, assessmentComplete } = useApp();
+  const { profile } = useApp();
   const navigate = useNavigate();
 
-  const sorted = Object.entries(assessmentScores).sort(([, a], [, b]) => b - a);
-  const maxScore = sorted.length > 0 ? sorted[0][1] : 1;
+  const isComplete = !!profile?.assessment_complete;
+  const scores = profile?.skill_scores ?? {};
+  const recTopSkills = profile?.recommendations?.top_skills ?? [];
+
+  const sorted = Object.entries(scores).sort(([, a], [, b]) => (b as number) - (a as number));
+  const maxScore = sorted.length > 0 ? (sorted[0][1] as number) : 1;
 
   const getPriority = (score: number) => {
     const pct = score / maxScore;
@@ -21,7 +25,7 @@ const Skills = () => {
     return { label: "Low", cls: "bg-muted text-muted-foreground" };
   };
 
-  if (!assessmentComplete) {
+  if (!isComplete) {
     return (
       <DashboardLayout>
         <div className="max-w-lg mx-auto text-center py-16">
@@ -37,19 +41,48 @@ const Skills = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-6">
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
-          <h1 className="font-display text-2xl font-bold text-foreground mb-1">Recommended Skills</h1>
-          <p className="text-sm text-muted-foreground">Based on your assessment results, prioritized by relevance</p>
+      <div className="max-w-4xl mx-auto space-y-8">
+        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0} className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-foreground mb-1">Recommended Skills</h1>
+            <p className="text-sm text-muted-foreground">Based on your assessment results, prioritized by relevance</p>
+          </div>
+          <button
+            onClick={() => navigate("/assessment")}
+            className="px-4 py-2 rounded-lg border border-border text-sm text-foreground hover:bg-muted/50 transition-colors"
+          >
+            Retake Assessment
+          </button>
         </motion.div>
+
+        {recTopSkills.length > 0 && (
+          <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="space-y-3">
+            <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" /> AI Top Picks
+            </h2>
+            <div className="grid gap-3 md:grid-cols-3">
+              {recTopSkills.slice(0, 3).map((s, i) => (
+                <div key={i} className="glass-card-hover p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-foreground text-sm">{s.name}</h3>
+                    <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-primary/10 text-primary">{s.priority}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-2">{s.reason}</p>
+                  <p className="text-xs text-foreground/80"><span className="font-medium">First step:</span> {s.first_step}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         <div className="grid gap-4">
           {sorted.map(([name, score], i) => {
             const cat = skillCategories.find((c) => c.name === name);
-            const pct = Math.round((score / 24) * 100);
-            const priority = getPriority(score);
+            const numericScore = score as number;
+            const pct = Math.round((numericScore / Math.max(maxScore, 1)) * 100);
+            const priority = getPriority(numericScore);
             return (
-              <motion.div key={name} initial="hidden" animate="visible" variants={fadeUp} custom={i + 1} className="glass-card-hover p-5">
+              <motion.div key={name} initial="hidden" animate="visible" variants={fadeUp} custom={i + 2} className="glass-card-hover p-5">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-muted-foreground w-6">#{i + 1}</span>
