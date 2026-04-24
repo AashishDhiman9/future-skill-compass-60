@@ -1,23 +1,61 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, CheckCircle2, Loader2, Sparkles, RefreshCcw } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useApp } from "@/context/AppContext";
-import { questions, skillCategories } from "@/data/skillsData";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+
+interface AIQuestion {
+  text: string;
+  options: { label: string; scores: Record<string, number> }[];
+}
 
 const Assessment = () => {
+  const navigate = useNavigate();
+  const { user, profile, refreshProfile } = useApp();
+
+  const [phase, setPhase] = useState<"loading" | "quiz" | "scoring" | "done" | "error">("loading");
+  const [questions, setQuestions] = useState<AIQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [done, setDone] = useState(false);
-  const navigate = useNavigate();
-  const { setAssessmentScores, completeAssessment } = useApp();
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const q = questions[currentQ];
-  const progress = ((currentQ + (selected !== null ? 1 : 0)) / questions.length) * 100;
+  const generateQuestions = async () => {
+    setPhase("loading");
+    setErrorMsg("");
+    try {
+      const { data, error } = await supabase.functions.invoke("assess", {
+        body: {
+          mode: "generate",
+          interests: profile?.interests ?? [],
+          profile: { class: profile?.class, stream: profile?.stream },
+        },
+      });
+      if (error) throw error;
+      if (!data?.questions?.length) throw new Error("No questions returned");
+      setQuestions(data.questions);
+      setCurrentQ(0);
+      setAnswers([]);
+      setSelected(null);
+      setPhase("quiz");
+    } catch (e: any) {
+      console.error(e);
+      const msg = e?.message ?? "Couldn't generate the assessment.";
+      setErrorMsg(msg);
+      setPhase("error");
+      toast({ title: "Assessment unavailable", description: msg, variant: "destructive" });
+    }
+  };
 
-  const handleNext = () => {
+  useEffect(() => {
+    if (profile) generateQuestions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.interests?.join("|")]);
+
+  const handleNext = async () => {
     if (selected === null) return;
     const newAnswers = [...answers, selected];
     setAnswers(newAnswers);
@@ -25,19 +63,44 @@ const Assessment = () => {
 
     if (currentQ + 1 < questions.length) {
       setCurrentQ(currentQ + 1);
-    } else {
-      // Calculate scores
-      const scores: Record<string, number> = {};
-      skillCategories.forEach((c) => (scores[c.name] = 0));
-      newAnswers.forEach((optIdx, qIdx) => {
-        const option = questions[qIdx].options[optIdx];
-        Object.entries(option.scores).forEach(([skill, pts]) => {
-          scores[skill] = (scores[skill] || 0) + pts;
-        });
+      return;
+    }
+
+    // Finished — request recommendation
+    setPhase("scoring");
+    try {
+      const { data, error } = await supabase.functions.invoke("assess", {
+        body: {
+          mode: "recommend",
+          interests: profile?.interests ?? [],
+          profile: { class: profile?.class, stream: profile?.stream },
+          questions,
+          answers: newAnswers,
+        },
       });
-      setAssessmentScores(scores);
-      completeAssessment();
-      setDone(true);
+      if (error) throw error;
+      const { scores, recommendation } = data ?? {};
+      if (!recommendation) throw new Error("No recommendation returned");
+
+      if (user) {
+        await supabase
+          .from("profiles")
+          .update({
+            skill_scores: scores,
+            recommendations: recommendation,
+            assessment_complete: true,
+            last_assessed_at: new Date().toISOString(),
+          })
+          .eq("user_id", user.id);
+      }
+      await refreshProfile();
+      setPhase("done");
+    } catch (e: any) {
+      console.error(e);
+      const msg = e?.message ?? "Couldn't generate recommendations.";
+      setErrorMsg(msg);
+      setPhase("error");
+      toast({ title: "Scoring failed", description: msg, variant: "destructive" });
     }
   };
 
@@ -49,7 +112,55 @@ const Assessment = () => {
     }
   };
 
-  if (done) {
+  if (phase === "loading") {
+    return (
+      <DashboardLayout>
+        <div className="max-w-lg mx-auto text-center py-20">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-4">
+            <Loader2 className="h-6 w-6 text-primary animate-spin" />
+          </div>
+          <h2 className="font-display text-xl font-bold text-foreground mb-1">
+            Crafting your assessment…
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Tailoring questions to {(profile?.interests ?? []).slice(0, 3).join(", ") || "your profile"}.
+          </p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (phase === "scoring") {
+    return (
+      <DashboardLayout>
+        <div className="max-w-lg mx-auto text-center py-20">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-4">
+            <Sparkles className="h-6 w-6 text-primary animate-pulse" />
+          </div>
+          <h2 className="font-display text-xl font-bold text-foreground mb-1">
+            Analyzing your answers…
+          </h2>
+          <p className="text-sm text-muted-foreground">Building your personalized skill profile.</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (phase === "error") {
+    return (
+      <DashboardLayout>
+        <div className="max-w-lg mx-auto text-center py-20">
+          <h2 className="font-display text-xl font-bold text-foreground mb-2">Something went wrong</h2>
+          <p className="text-sm text-muted-foreground mb-6">{errorMsg}</p>
+          <button onClick={generateQuestions} className="gradient-btn px-5 py-2.5 rounded-lg text-sm inline-flex items-center gap-2">
+            <RefreshCcw className="h-4 w-4" /> Try again
+          </button>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (phase === "done") {
     return (
       <DashboardLayout>
         <div className="max-w-lg mx-auto text-center py-16">
@@ -57,13 +168,13 @@ const Assessment = () => {
             <CheckCircle2 className="h-10 w-10 text-primary" />
           </motion.div>
           <h1 className="font-display text-3xl font-bold text-foreground mb-3">Assessment Complete!</h1>
-          <p className="text-muted-foreground mb-8">Your personalized skill profile is ready.</p>
+          <p className="text-muted-foreground mb-8">Your AI-generated recommendations are ready.</p>
           <div className="flex gap-3 justify-center">
-            <button onClick={() => navigate("/skills")} className="gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">
-              View Results <ArrowRight className="h-4 w-4" />
+            <button onClick={() => navigate("/dashboard")} className="gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">
+              View Recommendations <ArrowRight className="h-4 w-4" />
             </button>
-            <button onClick={() => navigate("/dashboard")} className="px-6 py-3 rounded-xl border border-border text-foreground hover:bg-muted/50 transition-colors text-sm">
-              Dashboard
+            <button onClick={() => navigate("/skills")} className="px-6 py-3 rounded-xl border border-border text-foreground hover:bg-muted/50 transition-colors text-sm">
+              Explore Skills
             </button>
           </div>
         </div>
@@ -71,28 +182,54 @@ const Assessment = () => {
     );
   }
 
+  const q = questions[currentQ];
+  const progress = ((currentQ + (selected !== null ? 1 : 0)) / questions.length) * 100;
+
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-xs text-muted-foreground">Question {currentQ + 1} of {questions.length}</span>
+            <span className="text-xs text-muted-foreground">
+              Question {currentQ + 1} of {questions.length}
+            </span>
             <span className="text-xs text-primary">{Math.round(progress)}%</span>
           </div>
           <div className="h-2 rounded-full bg-muted overflow-hidden">
-            <motion.div className="h-full rounded-full bg-primary progress-glow" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
+            <motion.div
+              className="h-full rounded-full bg-primary progress-glow"
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.4 }}
+            />
           </div>
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.div key={currentQ} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+          <motion.div
+            key={currentQ}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+          >
             <h2 className="font-display text-xl font-bold text-foreground mb-6">{q.text}</h2>
             <div className="space-y-3">
               {q.options.map((opt, i) => (
-                <button key={i} onClick={() => setSelected(i)}
-                  className={`w-full text-left p-4 rounded-xl border transition-all ${selected === i ? "border-primary bg-primary/10 text-foreground" : "border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted/30"}`}>
+                <button
+                  key={i}
+                  onClick={() => setSelected(i)}
+                  className={`w-full text-left p-4 rounded-xl border transition-all ${
+                    selected === i
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted/30"
+                  }`}
+                >
                   <div className="flex items-center gap-3">
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selected === i ? "border-primary" : "border-muted-foreground/30"}`}>
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        selected === i ? "border-primary" : "border-muted-foreground/30"
+                      }`}
+                    >
                       {selected === i && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
                     </div>
                     <span className="text-sm">{opt.label}</span>
@@ -104,12 +241,18 @@ const Assessment = () => {
         </AnimatePresence>
 
         <div className="flex justify-between mt-8">
-          <button onClick={handleBack} disabled={currentQ === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30">
+          <button
+            onClick={handleBack}
+            disabled={currentQ === 0}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+          >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
-          <button onClick={handleNext} disabled={selected === null}
-            className="gradient-btn px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed">
+          <button
+            onClick={handleNext}
+            disabled={selected === null}
+            className="gradient-btn px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
+          >
             {currentQ + 1 === questions.length ? "Finish" : "Next"} <ArrowRight className="h-4 w-4" />
           </button>
         </div>
