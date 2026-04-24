@@ -16,7 +16,7 @@ const Assessment = () => {
   const navigate = useNavigate();
   const { user, profile, refreshProfile } = useApp();
 
-  const [phase, setPhase] = useState<"loading" | "quiz" | "scoring" | "done" | "error">("loading");
+  const [phase, setPhase] = useState<"loading" | "intro" | "quiz" | "scoring" | "done" | "error">("loading");
   const [questions, setQuestions] = useState<AIQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -51,9 +51,16 @@ const Assessment = () => {
   };
 
   useEffect(() => {
-    if (profile) generateQuestions();
+    if (!profile) return;
+    // If the user has already completed the assessment, show the summary/retake screen
+    // instead of auto-starting a new assessment.
+    if (profile.assessment_complete) {
+      setPhase("intro");
+    } else {
+      generateQuestions();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.interests?.join("|")]);
+  }, [profile?.assessment_complete]);
 
   const handleNext = async () => {
     if (selected === null) return;
@@ -111,6 +118,62 @@ const Assessment = () => {
       setCurrentQ(currentQ - 1);
     }
   };
+
+  if (phase === "intro" && profile?.assessment_complete) {
+    const rec = profile.recommendations;
+    const topSkills = rec?.top_skills ?? [];
+    return (
+      <DashboardLayout>
+        <div className="max-w-2xl mx-auto py-12">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+              <CheckCircle2 className="h-8 w-8 text-primary" />
+            </div>
+            <h1 className="font-display text-3xl font-bold text-foreground mb-2">
+              Assessment Completed
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              You've already completed your AI skill assessment. Review your results or retake it to update your profile.
+            </p>
+          </div>
+
+          {topSkills.length > 0 && (
+            <div className="rounded-2xl border border-border/50 bg-card p-6 mb-6">
+              <h3 className="font-display text-lg font-bold text-foreground mb-4">Your Top Skills</h3>
+              <div className="space-y-3">
+                {topSkills.slice(0, 3).map((s, i) => (
+                  <div key={i} className="flex items-start justify-between gap-4 p-3 rounded-xl bg-muted/30">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{s.name}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{s.reason}</p>
+                    </div>
+                    <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary shrink-0">
+                      {s.priority}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="gradient-btn px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2"
+            >
+              View Recommendations <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              onClick={generateQuestions}
+              className="px-6 py-3 rounded-xl border border-border text-foreground hover:bg-muted/50 transition-colors text-sm flex items-center justify-center gap-2"
+            >
+              <RefreshCcw className="h-4 w-4" /> Retake Assessment
+            </button>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   if (phase === "loading") {
     return (
