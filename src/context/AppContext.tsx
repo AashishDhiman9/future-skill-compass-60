@@ -2,6 +2,12 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 
+export interface Recommendation {
+  summary: string;
+  top_skills: { name: string; priority: "High" | "Medium" | "Low"; reason: string; first_step: string }[];
+  careers: { title: string; match_pct: number; why: string }[];
+}
+
 interface UserProfile {
   name: string;
   email: string;
@@ -9,6 +15,9 @@ interface UserProfile {
   stream: string;
   interests: string[];
   onboarding_complete: boolean;
+  skill_scores: Record<string, number>;
+  recommendations: Recommendation | null;
+  assessment_complete: boolean;
 }
 
 interface GoalData {
