@@ -81,11 +81,18 @@ const DashboardHome = () => {
               animate="visible"
               variants={fadeUp}
               custom={i + 1}
-              className="glass-card p-4"
+              whileHover={{ y: -3, scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              className="glass-card p-4 hover:shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.3)] hover:border-primary/30 transition-all"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground">{stat.label}</span>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                <motion.div
+                  animate={{ scale: [1, 1.15, 1] }}
+                  transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.3, ease: "easeInOut" }}
+                >
+                  <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                </motion.div>
               </div>
               <p className="font-display font-bold text-xl text-foreground">{stat.value}</p>
             </motion.div>
