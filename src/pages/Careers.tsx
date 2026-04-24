@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Code2, Brain, Palette, BarChart3, Briefcase, Megaphone, Sparkles } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,6 +17,16 @@ const LINKEDIN_KEYWORD_MAP: Record<string, string> = {
   "Data Scientist": "Data Scientist Python SQL Machine Learning",
   "Product Manager": "Product Manager SaaS Strategy Roadmap",
   "Digital Marketing Specialist": "Digital Marketing Specialist SEO Growth Analytics",
+};
+
+// Visual identity per role — icon + gradient classes
+const ROLE_VISUAL: Record<string, { icon: LucideIcon; gradient: string }> = {
+  "Full-Stack Developer": { icon: Code2, gradient: "from-primary/30 via-primary/10 to-transparent" },
+  "AI/ML Engineer": { icon: Brain, gradient: "from-neon-purple/30 via-neon-purple/10 to-transparent" },
+  "UI/UX Designer": { icon: Palette, gradient: "from-pink-500/30 via-pink-500/10 to-transparent" },
+  "Data Scientist": { icon: BarChart3, gradient: "from-blue-500/30 via-blue-500/10 to-transparent" },
+  "Product Manager": { icon: Briefcase, gradient: "from-amber-500/30 via-amber-500/10 to-transparent" },
+  "Digital Marketing Specialist": { icon: Megaphone, gradient: "from-neon-green/30 via-neon-green/10 to-transparent" },
 };
 
 const DEFAULT_LOCATION = "India";
