@@ -63,6 +63,8 @@ const Careers = () => {
           <div className="grid md:grid-cols-2 gap-5">
             {sorted.map((c, i) => {
               const matchCount = assessmentComplete ? c.skills.filter((s) => topSkills.includes(s)).length : 0;
+              const visual = ROLE_VISUAL[c.title] ?? { icon: Sparkles, gradient: "from-primary/30 via-primary/10 to-transparent" };
+              const Icon = visual.icon;
               return (
                 <motion.div
                   key={c.title}
@@ -70,45 +72,60 @@ const Careers = () => {
                   animate="visible"
                   variants={fadeUp}
                   custom={i + 1}
-                  className="glass-card-hover p-6 flex flex-col group transition-all duration-300 hover:-translate-y-0.5"
+                  whileHover={{ scale: 1.03, y: -4 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                  className="glass-card-hover overflow-hidden flex flex-col group hover:shadow-[0_20px_50px_-15px_hsl(var(--primary)/0.35)]"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="font-display font-semibold text-lg text-foreground">{c.title}</h3>
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${c.demand === "High" ? "bg-neon-green/10 text-neon-green" : "bg-primary/10 text-primary"}`}>
+                  {/* Illustrated header */}
+                  <div className={`relative h-28 bg-gradient-to-br ${visual.gradient} overflow-hidden`}>
+                    <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,hsl(var(--foreground)/0.15)_1px,transparent_0)] [background-size:14px_14px]" />
+                    <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-foreground/5 blur-2xl" />
+                    <motion.div
+                      className="absolute right-5 top-1/2 -translate-y-1/2 w-16 h-16 rounded-2xl bg-background/40 backdrop-blur-sm border border-border/40 flex items-center justify-center shadow-lg"
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.15 }}
+                    >
+                      <Icon className="h-8 w-8 text-foreground" />
+                    </motion.div>
+                    <span className={`absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium backdrop-blur-sm ${c.demand === "High" ? "bg-neon-green/20 text-neon-green border border-neon-green/30" : "bg-primary/20 text-primary border border-primary/30"}`}>
                       {c.demand} Demand
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{c.description}</p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {c.skills.map((s) => (
-                      <span key={s} className={`text-xs px-2 py-0.5 rounded-full border ${topSkills.includes(s) ? "border-primary/30 bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
-                        {s}
-                      </span>
-                    ))}
-                  </div>
 
-                  <div className="mt-auto flex items-center justify-between gap-3 pt-3 border-t border-border/50">
-                    <div className="flex flex-col">
-                      <span className="text-sm text-foreground font-medium">{c.salary}</span>
-                      {assessmentComplete && matchCount > 0 && (
-                        <span className="text-xs text-primary">{matchCount}/{c.skills.length} skills matched</span>
-                      )}
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="font-display font-semibold text-lg text-foreground mb-2">{c.title}</h3>
+                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{c.description}</p>
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {c.skills.map((s) => (
+                        <span key={s} className={`text-xs px-2 py-0.5 rounded-full border ${topSkills.includes(s) ? "border-primary/30 bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
+                          {s}
+                        </span>
+                      ))}
                     </div>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="sm"
-                          onClick={() => openLinkedInJobs(c.title)}
-                          aria-label={`Explore ${c.title} jobs on LinkedIn`}
-                          className="rounded-full bg-gradient-to-r from-primary to-primary/70 text-primary-foreground shadow-md hover:shadow-[0_0_20px_hsl(var(--primary)/0.45)] hover:opacity-95 transition-all duration-300"
-                        >
-                          Explore Jobs
-                          <ExternalLink className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top">View real job opportunities on LinkedIn</TooltipContent>
-                    </Tooltip>
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-3 border-t border-border/50">
+                      <div className="flex flex-col">
+                        <span className="text-sm text-foreground font-medium">{c.salary}</span>
+                        {assessmentComplete && matchCount > 0 && (
+                          <span className="text-xs text-primary">{matchCount}/{c.skills.length} skills matched</span>
+                        )}
+                      </div>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            size="sm"
+                            onClick={() => openLinkedInJobs(c.title)}
+                            aria-label={`Explore ${c.title} jobs on LinkedIn`}
+                            className="rounded-full bg-gradient-to-r from-primary to-primary/70 text-primary-foreground shadow-md hover:shadow-[0_0_20px_hsl(var(--primary)/0.45)] hover:opacity-95 transition-all duration-300"
+                          >
+                            Explore Jobs
+                            <ExternalLink className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">View real job opportunities on LinkedIn</TooltipContent>
+                      </Tooltip>
+                    </div>
                   </div>
                 </motion.div>
               );
