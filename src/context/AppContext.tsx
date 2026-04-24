@@ -66,6 +66,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const { data } = await supabase
       .from("profiles")
       .select("name,email,class,stream,interests,onboarding_complete")
+      .select("name,email,class,stream,interests,onboarding_complete,skill_scores,recommendations,assessment_complete")
       .eq("user_id", userId)
       .maybeSingle();
     if (data) {
@@ -78,6 +79,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           stream: data.stream ?? "",
           interests: data.interests ?? [],
           onboarding_complete: data.onboarding_complete ?? false,
+          skill_scores: (data.skill_scores as Record<string, number>) ?? {},
+          recommendations: (data.recommendations as Recommendation | null) ?? null,
+          assessment_complete: data.assessment_complete ?? false,
         },
       }));
     }
