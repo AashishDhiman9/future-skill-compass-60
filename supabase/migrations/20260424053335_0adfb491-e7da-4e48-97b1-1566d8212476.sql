@@ -1,0 +1,6 @@
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS skill_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS recommendations JSONB,
+  ADD COLUMN IF NOT EXISTS assessment_complete BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS last_assessed_at TIMESTAMPTZ;

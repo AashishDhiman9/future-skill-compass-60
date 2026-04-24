@@ -16,37 +16,49 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          assessment_complete: boolean
           class: string | null
           created_at: string
           email: string | null
           id: string
           interests: string[] | null
+          last_assessed_at: string | null
           name: string | null
           onboarding_complete: boolean
+          recommendations: Json | null
+          skill_scores: Json
           stream: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          assessment_complete?: boolean
           class?: string | null
           created_at?: string
           email?: string | null
           id?: string
           interests?: string[] | null
+          last_assessed_at?: string | null
           name?: string | null
           onboarding_complete?: boolean
+          recommendations?: Json | null
+          skill_scores?: Json
           stream?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          assessment_complete?: boolean
           class?: string | null
           created_at?: string
           email?: string | null
           id?: string
           interests?: string[] | null
+          last_assessed_at?: string | null
           name?: string | null
           onboarding_complete?: boolean
+          recommendations?: Json | null
+          skill_scores?: Json
           stream?: string | null
           updated_at?: string
           user_id?: string

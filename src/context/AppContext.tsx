@@ -2,6 +2,12 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 
+export interface Recommendation {
+  summary: string;
+  top_skills: { name: string; priority: "High" | "Medium" | "Low"; reason: string; first_step: string }[];
+  careers: { title: string; match_pct: number; why: string }[];
+}
+
 interface UserProfile {
   name: string;
   email: string;
@@ -9,6 +15,9 @@ interface UserProfile {
   stream: string;
   interests: string[];
   onboarding_complete: boolean;
+  skill_scores: Record<string, number>;
+  recommendations: Recommendation | null;
+  assessment_complete: boolean;
 }
 
 interface GoalData {
@@ -57,6 +66,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const { data } = await supabase
       .from("profiles")
       .select("name,email,class,stream,interests,onboarding_complete")
+      .select("name,email,class,stream,interests,onboarding_complete,skill_scores,recommendations,assessment_complete")
       .eq("user_id", userId)
       .maybeSingle();
     if (data) {
@@ -69,6 +79,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           stream: data.stream ?? "",
           interests: data.interests ?? [],
           onboarding_complete: data.onboarding_complete ?? false,
+          skill_scores: (data.skill_scores as Record<string, number>) ?? {},
+          recommendations: (data.recommendations as unknown as Recommendation | null) ?? null,
+          assessment_complete: data.assessment_complete ?? false,
         },
       }));
     }
