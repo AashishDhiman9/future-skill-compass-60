@@ -59,24 +59,39 @@ const Landing = () => {
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
           <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
         </div>
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-sm mb-8">
-            <Sparkles className="h-4 w-4" /> Future-Ready Skills Platform
-          </motion.div>
-          <motion.h1 initial="hidden" animate="visible" variants={fadeUp} custom={1} className="font-display text-5xl md:text-7xl font-bold leading-tight mb-6">
-            Discover the Skills You{" "}
-            <span className="gradient-text">Need for the Future</span>
-          </motion.h1>
-          <motion.p initial="hidden" animate="visible" variants={fadeUp} custom={2} className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-            AI-powered skill assessment that identifies your strengths, maps them to high-demand careers, and creates a personalized learning roadmap.
-          </motion.p>
-          <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button onClick={() => navigate("/auth")} className="gradient-btn px-8 py-3.5 rounded-xl text-base flex items-center gap-2 font-semibold">
-              Get Started Free <ArrowRight className="h-5 w-5" />
-            </button>
-            <button onClick={() => { document.getElementById("how")?.scrollIntoView({ behavior: "smooth" }); }} className="px-8 py-3.5 rounded-xl border border-border text-foreground hover:bg-muted/50 transition-colors text-base">
-              How It Works
-            </button>
+        <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+          <div className="text-center lg:text-left">
+            <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-sm mb-8">
+              <Sparkles className="h-4 w-4" /> Future-Ready Skills Platform
+            </motion.div>
+            <motion.h1 initial="hidden" animate="visible" variants={fadeUp} custom={1} className="font-display text-5xl md:text-6xl xl:text-7xl font-bold leading-tight mb-6">
+              Discover the Skills You{" "}
+              <span className="gradient-text">Need for the Future</span>
+            </motion.h1>
+            <motion.p initial="hidden" animate="visible" variants={fadeUp} custom={2} className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-10">
+              AI-powered skill assessment that identifies your strengths, maps them to high-demand careers, and creates a personalized learning roadmap.
+            </motion.p>
+            <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4">
+              <button onClick={() => navigate("/auth")} className="gradient-btn px-8 py-3.5 rounded-xl text-base flex items-center gap-2 font-semibold hover:scale-[1.03] transition-transform">
+                Get Started Free <ArrowRight className="h-5 w-5" />
+              </button>
+              <button onClick={() => { document.getElementById("how")?.scrollIntoView({ behavior: "smooth" }); }} className="px-8 py-3.5 rounded-xl border border-border text-foreground hover:bg-muted/50 hover:border-primary/40 transition-all text-base">
+                How It Works
+              </button>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="relative hidden lg:block"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20 blur-3xl rounded-full" />
+            <LottiePlayer
+              src="https://lottie.host/4d42d6f0-3a45-4f56-9e82-2e8d0e1c9a8e/QHZJqfDjKn.lottie"
+              className="relative w-full h-[440px]"
+            />
           </motion.div>
         </div>
       </section>
