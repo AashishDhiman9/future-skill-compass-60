@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Target, TrendingUp, BookOpen, Users, ArrowRight, Zap, Brain, Rocket, Star } from "lucide-react";
+import { Sparkles, Target, TrendingUp, BookOpen, ArrowRight, Zap, Brain, Rocket, Star } from "lucide-react";
+import LottiePlayer from "@/components/LottiePlayer";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
