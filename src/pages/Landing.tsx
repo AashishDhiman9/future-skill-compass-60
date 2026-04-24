@@ -89,7 +89,7 @@ const Landing = () => {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20 blur-3xl rounded-full" />
             <LottiePlayer
-              src="https://lottie.host/4d42d6f0-3a45-4f56-9e82-2e8d0e1c9a8e/QHZJqfDjKn.lottie"
+              src="https://lottie.host/embed/0e95f8d5-4f8c-4e0f-b8f8-1e6c8b8b8b8b/hero.lottie"
               className="relative w-full h-[440px]"
             />
           </motion.div>
