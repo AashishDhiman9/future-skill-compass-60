@@ -50,7 +50,8 @@ Rules:
 - Generate exactly 8 questions total.
 - Each question must be relevant to the student's interests when possible.
 - Each question has exactly 4 options.
-- Each option awards points (0-3) to one or more of the listed skill categories — use ONLY those exact category names.
+- CRITICAL: Each option's "scores" object MUST be NON-EMPTY and award points to 1-3 of these EXACT category names: ${SKILL_CATEGORIES.map((c) => `"${c}"`).join(", ")}. Point values are integers 1-3. Never return an empty scores object.
+- Across the 4 options of any question, the awarded categories should differ so each option clearly favors a different skill profile.
 - Questions should test reasoning, creativity, problem-solving style, and preferences (not factual trivia).
 - Keep question and option text concise (under 120 chars).`;
 
