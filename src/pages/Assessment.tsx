@@ -16,7 +16,7 @@ const Assessment = () => {
   const navigate = useNavigate();
   const { user, profile, refreshProfile } = useApp();
 
-  const [phase, setPhase] = useState<"loading" | "quiz" | "scoring" | "done" | "error">("loading");
+  const [phase, setPhase] = useState<"loading" | "intro" | "quiz" | "scoring" | "done" | "error">("loading");
   const [questions, setQuestions] = useState<AIQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
