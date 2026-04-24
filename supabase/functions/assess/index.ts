@@ -87,9 +87,16 @@ Generate the assessment.`;
                             label: { type: "string" },
                             scores: {
                               type: "object",
-                              description:
-                                "Map of skill category name to 0-3 points. Keys must be from the listed categories.",
-                              additionalProperties: { type: "number" },
+                              description: "Points (1-3 integers) for skills this option signals. Set 1-3 fields, omit the rest. NEVER leave all fields empty.",
+                              properties: {
+                                "Coding": { type: "number" },
+                                "AI & ML": { type: "number" },
+                                "Design": { type: "number" },
+                                "Communication": { type: "number" },
+                                "Business": { type: "number" },
+                                "Data Science": { type: "number" },
+                              },
+                              additionalProperties: false,
                             },
                           },
                           required: ["label", "scores"],
