@@ -4,8 +4,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider } from "@/context/AppContext";
+import RequireAuth from "@/components/RequireAuth";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
+import OnboardingInterests from "./pages/OnboardingInterests";
 import DashboardHome from "./pages/DashboardHome";
 import Assessment from "./pages/Assessment";
 import Skills from "./pages/Skills";
@@ -20,6 +22,10 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+const Protected = ({ children }: { children: React.ReactNode }) => (
+  <RequireAuth>{children}</RequireAuth>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AppProvider>
@@ -30,16 +36,24 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<DashboardHome />} />
-            <Route path="/assessment" element={<Assessment />} />
-            <Route path="/skills" element={<Skills />} />
-            <Route path="/careers" element={<Careers />} />
-            <Route path="/roadmap" element={<Roadmap />} />
-            <Route path="/resources" element={<Resources />} />
-            <Route path="/progress" element={<Progress />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/resume" element={<Resume />} />
+            <Route
+              path="/onboarding/interests"
+              element={
+                <RequireAuth requireOnboarding={false}>
+                  <OnboardingInterests />
+                </RequireAuth>
+              }
+            />
+            <Route path="/dashboard" element={<Protected><DashboardHome /></Protected>} />
+            <Route path="/assessment" element={<Protected><Assessment /></Protected>} />
+            <Route path="/skills" element={<Protected><Skills /></Protected>} />
+            <Route path="/careers" element={<Protected><Careers /></Protected>} />
+            <Route path="/roadmap" element={<Protected><Roadmap /></Protected>} />
+            <Route path="/resources" element={<Protected><Resources /></Protected>} />
+            <Route path="/progress" element={<Protected><Progress /></Protected>} />
+            <Route path="/goals" element={<Protected><Goals /></Protected>} />
+            <Route path="/chat" element={<Protected><Chat /></Protected>} />
+            <Route path="/resume" element={<Protected><Resume /></Protected>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
