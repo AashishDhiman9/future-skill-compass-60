@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Sparkles, Target, TrendingUp, BookOpen, ArrowRight, Zap, Brain, Rocket, Star } from "lucide-react";
-import LottiePlayer from "@/components/LottiePlayer";
+import HeroIllustration from "@/components/HeroIllustration";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -87,11 +87,7 @@ const Landing = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative hidden lg:block"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20 blur-3xl rounded-full" />
-            <LottiePlayer
-              src="https://lottie.host/embed/0e95f8d5-4f8c-4e0f-b8f8-1e6c8b8b8b8b/hero.lottie"
-              className="relative w-full h-[440px]"
-            />
+            <HeroIllustration />
           </motion.div>
         </div>
       </section>
