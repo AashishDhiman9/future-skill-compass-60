@@ -7,12 +7,12 @@ import { useApp } from "@/context/AppContext";
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5 } }) };
 
 const Resume = () => {
-  const { user, assessmentScores } = useApp();
+  const { profile, assessmentScores } = useApp();
   const topSkills = Object.entries(assessmentScores).sort(([, a], [, b]) => b - a).slice(0, 4).map(([n]) => n);
 
   const [form, setForm] = useState({
     objective: "Aspiring technology professional seeking opportunities to apply and grow skills in software development and emerging technologies.",
-    education: user?.class ? `Class ${user.class}, ${user.stream || "Science"} Stream` : "Class 12, Science Stream",
+    education: profile?.class ? `Class ${profile.class}, ${profile.stream || "Science"} Stream` : "Class 12, Science Stream",
     projects: "Personal Portfolio Website\nML-based Image Classifier\nE-commerce Dashboard",
   });
 
@@ -53,8 +53,8 @@ const Resume = () => {
             </div>
             <div className="bg-background/50 rounded-lg p-6 text-sm space-y-4 border border-border/50">
               <div className="text-center border-b border-border/50 pb-3">
-                <h3 className="font-display font-bold text-lg text-foreground">{user?.name || "Your Name"}</h3>
-                <p className="text-xs text-muted-foreground">{user?.email || "email@example.com"}</p>
+                <h3 className="font-display font-bold text-lg text-foreground">{profile?.name || "Your Name"}</h3>
+                <p className="text-xs text-muted-foreground">{profile?.email || "email@example.com"}</p>
               </div>
               <div>
                 <h4 className="font-semibold text-primary text-xs uppercase tracking-wider mb-1">Objective</h4>

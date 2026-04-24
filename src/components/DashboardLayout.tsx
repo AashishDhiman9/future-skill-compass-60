@@ -20,9 +20,10 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useApp();
+  const { profile, logout } = useApp();
+  const displayName = profile?.name || profile?.email?.split("@")[0] || "Student";
 
-  const handleLogout = () => { logout(); navigate("/"); };
+  const handleLogout = async () => { await logout(); navigate("/"); };
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -67,9 +68,9 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
             </button>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-semibold">
-                {user?.name?.[0]?.toUpperCase() || "S"}
+                {displayName[0]?.toUpperCase() || "S"}
               </div>
-              <span className="text-sm font-medium text-foreground hidden sm:block">{user?.name || "Student"}</span>
+              <span className="text-sm font-medium text-foreground hidden sm:block">{displayName}</span>
             </div>
           </div>
         </header>

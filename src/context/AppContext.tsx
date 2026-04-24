@@ -1,11 +1,14 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session, User } from "@supabase/supabase-js";
 
 interface UserProfile {
   name: string;
   email: string;
   class: string;
   stream: string;
-  interests: string;
+  interests: string[];
+  onboarding_complete: boolean;
 }
 
 interface GoalData {
@@ -16,7 +19,10 @@ interface GoalData {
 
 interface AppState {
   isAuthenticated: boolean;
-  user: UserProfile | null;
+  authLoading: boolean;
+  user: User | null;
+  session: Session | null;
+  profile: UserProfile | null;
   assessmentScores: Record<string, number>;
   assessmentComplete: boolean;
   completedSkills: string[];
@@ -24,8 +30,8 @@ interface AppState {
 }
 
 interface AppContextType extends AppState {
-  login: (user: UserProfile) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   setAssessmentScores: (scores: Record<string, number>) => void;
   completeAssessment: () => void;
   toggleSkillComplete: (skill: string) => void;
@@ -36,18 +42,70 @@ interface AppContextType extends AppState {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [state, setState] = useState<AppState>({
-    isAuthenticated: false,
+  const [state, setState] = useState<Omit<AppState, "isAuthenticated">>({
+    authLoading: true,
     user: null,
+    session: null,
+    profile: null,
     assessmentScores: {},
     assessmentComplete: false,
     completedSkills: [],
     goal: null,
   });
 
-  const login = (user: UserProfile) => setState((s) => ({ ...s, isAuthenticated: true, user }));
-  const logout = () => setState((s) => ({ ...s, isAuthenticated: false, user: null }));
-  const setAssessmentScores = (scores: Record<string, number>) => setState((s) => ({ ...s, assessmentScores: scores }));
+  const loadProfile = async (userId: string) => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("name,email,class,stream,interests,onboarding_complete")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (data) {
+      setState((s) => ({
+        ...s,
+        profile: {
+          name: data.name ?? "",
+          email: data.email ?? "",
+          class: data.class ?? "",
+          stream: data.stream ?? "",
+          interests: data.interests ?? [],
+          onboarding_complete: data.onboarding_complete ?? false,
+        },
+      }));
+    }
+  };
+
+  useEffect(() => {
+    // Set up listener FIRST
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setState((s) => ({ ...s, session, user: session?.user ?? null, authLoading: false }));
+      if (session?.user) {
+        // Defer Supabase calls to avoid deadlock
+        setTimeout(() => loadProfile(session.user.id), 0);
+      } else {
+        setState((s) => ({ ...s, profile: null }));
+      }
+    });
+
+    // Then check existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setState((s) => ({ ...s, session, user: session?.user ?? null, authLoading: false }));
+      if (session?.user) loadProfile(session.user.id);
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setState((s) => ({ ...s, profile: null, session: null, user: null }));
+  };
+
+  const refreshProfile = async () => {
+    if (state.user) await loadProfile(state.user.id);
+  };
+
+  const setAssessmentScores = (scores: Record<string, number>) =>
+    setState((s) => ({ ...s, assessmentScores: scores }));
   const completeAssessment = () => setState((s) => ({ ...s, assessmentComplete: true }));
   const toggleSkillComplete = (skill: string) =>
     setState((s) => ({
@@ -62,7 +120,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AppContext.Provider
-      value={{ ...state, login, logout, setAssessmentScores, completeAssessment, toggleSkillComplete, setGoal, updateGoalProgress }}
+      value={{
+        ...state,
+        isAuthenticated: !!state.session,
+        logout,
+        refreshProfile,
+        setAssessmentScores,
+        completeAssessment,
+        toggleSkillComplete,
+        setGoal,
+        updateGoalProgress,
+      }}
     >
       {children}
     </AppContext.Provider>
