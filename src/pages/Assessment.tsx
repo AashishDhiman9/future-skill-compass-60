@@ -51,9 +51,16 @@ const Assessment = () => {
   };
 
   useEffect(() => {
-    if (profile) generateQuestions();
+    if (!profile) return;
+    // If the user has already completed the assessment, show the summary/retake screen
+    // instead of auto-starting a new assessment.
+    if (profile.assessment_complete) {
+      setPhase("intro");
+    } else {
+      generateQuestions();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.interests?.join("|")]);
+  }, [profile?.assessment_complete]);
 
   const handleNext = async () => {
     if (selected === null) return;
