@@ -165,6 +165,22 @@ Generate the assessment.`;
         }
       });
 
+      // Safety net: if AI returned empty scores, seed from interests so recs aren't degenerate.
+      const totalPoints = Object.values(scores).reduce((a, b) => a + b, 0);
+      if (totalPoints === 0) {
+        const interestMap: Record<string, string[]> = {
+          coding: ["Coding"], ai: ["AI & ML"], "ai & ml": ["AI & ML"],
+          design: ["Design"], business: ["Business"], finance: ["Business", "Data Science"],
+          communication: ["Communication"], robotics: ["Coding", "AI & ML"],
+          "media & content": ["Design", "Communication"], science: ["Data Science"],
+          "music & arts": ["Design"], languages: ["Communication"],
+        };
+        for (const it of (interests as string[])) {
+          const mapped = interestMap[it.toLowerCase()] ?? [];
+          for (const cat of mapped) scores[cat] = (scores[cat] ?? 0) + 5;
+        }
+      }
+
       const systemPrompt = `You are an elite career strategist for students. Given a student's interests, profile, and skill assessment scores, return precise, actionable recommendations. Be encouraging but specific. Use skill category names exactly as provided.`;
       const userPrompt = `Interests: ${(interests as string[]).join(", ") || "n/a"}
 Class/Stream: ${profile.class || "n/a"} / ${profile.stream || "n/a"}
