@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/*
+  Notion / Linear-inspired design tokens.
+  Quiet dark surfaces, neutral text, single soft-blue accent.
+  Subtle borders replace heavy shadows and neon glows.
+*/
+
+@layer base {
+  :root {
+    /* Surfaces */
+    --background: 220 12% 7%;          /* near-black, faint blue */
+    --foreground: 210 16% 92%;         /* off-white */
+
+    --card: 220 11% 9%;                /* one step above bg */
+    --card-foreground: 210 16% 92%;
+
+    --popover: 220 11% 10%;
+    --popover-foreground: 210 16% 92%;
+
+    /* Accent — soft Notion/Linear blue */
+    --primary: 213 90% 68%;
+    --primary-foreground: 220 20% 8%;
+
+    --secondary: 220 10% 14%;
+    --secondary-foreground: 210 16% 88%;
+
+    --muted: 220 10% 13%;
+    --muted-foreground: 215 10% 58%;
+
+    --accent: 220 10% 14%;
+    --accent-foreground: 210 16% 92%;
+
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 210 16% 96%;
+
+    /* Borders — barely there */
+    --border: 220 10% 16%;
+    --input: 220 10% 16%;
+    --ring: 213 90% 68%;
+
+    --radius: 0.5rem;
+
+    /* Legacy tokens kept so existing class names still resolve.
+       Re-pointed to the new neutral/accent palette. */
+    --neon-glow: 213 90% 68%;
+    --neon-purple: 250 35% 65%;
+    --neon-green: 150 35% 55%;
+    --surface-glass: 220 11% 10%;
+
+    /* Sidebar */
+    --sidebar-background: 220 12% 6%;
+    --sidebar-foreground: 215 12% 70%;
+    --sidebar-primary: 213 90% 68%;
+    --sidebar-primary-foreground: 220 20% 8%;
+    --sidebar-accent: 220 10% 12%;
+    --sidebar-accent-foreground: 210 16% 92%;
+    --sidebar-border: 220 10% 14%;
+    --sidebar-ring: 213 90% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.005em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+  }
+}
+
+@layer components {
+  /* Flat card with a hairline border — no glow, no blur. */
+  .glass-card {
+    @apply bg-card border border-border/70 rounded-lg;
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-colors duration-200;
+  }
+
+  .glass-card-hover:hover {
+    @apply bg-muted/40 border-border;
+  }
+
+  /* Quiet "accent" text — solid color, no gradient. */
+  .neon-text {
+    color: hsl(var(--primary));
+  }
+
+  .neon-border {
+    @apply border border-border;
+  }
+
+  /* Keep .gradient-text class working but render as quiet foreground. */
+  .gradient-text {
+    color: hsl(var(--foreground));
+  }
+
+  /* Primary button — flat, no glow. */
+  .gradient-btn {
+    background: hsl(var(--primary));
+    @apply text-primary-foreground font-medium rounded-md transition-colors duration-200;
+  }
+
+  .gradient-btn:hover {
+    background: hsl(213 90% 72%);
+  }
+
+  .sidebar-glow {
+    /* intentionally empty — no glow in the new aesthetic */
+  }
+
+.progress-glow {
+  /* flat progress fill */
+}
+
+.chat-message h2,
+.chat-message h3 {
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.chat-message ul,
+.chat-message ol {
+  padding-left: 20px;
+}
+
+.chat-message li {
+  margin-bottom: 5px;
+}
+
+.chat-message p {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+}
+
+/* Custom scrollbar — thinner, neutral */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
